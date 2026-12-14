@@ -3,6 +3,8 @@ import basestyle from "../Base.module.css";
 import loginstyle from "./Login.module.css";
 import axios from "axios";
 import { useNavigate, NavLink } from "react-router-dom";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
 const Login = ({ setUserState }) => {
   const navigate = useNavigate();
   const [formErrors, setFormErrors] = useState({});
@@ -41,12 +43,17 @@ const Login = ({ setUserState }) => {
 
   useEffect(() => {
     if (Object.keys(formErrors).length === 0 && isSubmit) {
-      console.log(user);
-      axios.post("http://localhost:8000/login", user).then((res) => {
-        alert(res.data.message);
-        setUserState(res.data.user);
-        navigate("/", { replace: true });
-      });
+      axios
+        .post(`${API_BASE_URL}/login`, user)
+        .then((res) => {
+          alert(res.data.message);
+          setUserState(res.data.user);
+          navigate("/", { replace: true });
+        })
+        .catch((err) => {
+          alert(err.response?.data?.error || "Login failed");
+          setIsSubmit(false);
+        });
     }
   }, [formErrors]);
   return (

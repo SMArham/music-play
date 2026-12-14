@@ -1,5 +1,5 @@
 import React from 'react'
-import './app.css';
+import './App.css';
 import Musicelement from './component/Musicelement';
 import { motion } from 'framer-motion';
 

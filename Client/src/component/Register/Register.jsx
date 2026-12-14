@@ -4,6 +4,8 @@ import registerstyle from "./Register.module.css";
 import axios from "axios";
 
 import { useNavigate, NavLink } from "react-router-dom";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
 const Register = () => {
   const navigate = useNavigate();
 
@@ -61,11 +63,16 @@ const Register = () => {
 
   useEffect(() => {
     if (Object.keys(formErrors).length === 0 && isSubmit) {
-      console.log(user);
-      axios.post("http://localhost:8000/signup/", user).then((res) => {
-        alert(res.data.message);
-        navigate("/login", { replace: true });
-      });
+      axios
+        .post(`${API_BASE_URL}/signup`, user)
+        .then((res) => {
+          alert(res.data.message);
+          navigate("/login", { replace: true });
+        })
+        .catch((err) => {
+          alert(err.response?.data?.error || "Registration failed");
+          setIsSubmit(false);
+        });
     }
   }, [formErrors]);
   return (
@@ -122,7 +129,7 @@ const Register = () => {
             Register
           </button>
         </form>
-        <NavLink to="/signup" style={{ color: 'white' }}>
+        <NavLink to="/login" style={{ color: 'white' }}>
         Already registered? Login
         </NavLink>
       </div>
